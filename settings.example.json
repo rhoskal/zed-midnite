@@ -6,12 +6,7 @@
       "preferred_line_length": 88,
       "remove_trailing_whitespace_on_save": false,
       "format_on_save": "on",
-      "formatter": {
-        "external": {
-          "command": "midnite",
-          "arguments": ["fmt", "--stdin"]
-        }
-      }
+      "formatter": "language_server"
     }
   }
 }

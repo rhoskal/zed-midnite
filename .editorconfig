@@ -18,5 +18,5 @@ trim_trailing_whitespace = false
 max_line_length = off
 trim_trailing_whitespace = false
 
-[justfile]
+[{justfile,*.rs}]
 indent_size = 4

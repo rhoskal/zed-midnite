@@ -10,6 +10,8 @@ check_config() {
 
 check_config extension.toml '
   (.languages[0] == "languages/midnite") and
+  (.language_servers.midnite.languages[0] == "Midnite") and
+  (.language_servers.midnite.language_ids.Midnite == "midnite") and
   (.grammars.midnite.repository | test("^https://github[.]com/")) and
   (.grammars.midnite.rev | test("^[0-9a-f]{40}$"))
 '
@@ -26,10 +28,7 @@ check_config "$language/config.toml" '. as $cfg | (
 check_config settings.example.json '.languages.Midnite | (
   (.tab_size == 4) and (.hard_tabs == false) and (.preferred_line_length == 88) and
   (.remove_trailing_whitespace_on_save == false) and (.format_on_save == "on") and
-  (.formatter.external.command == "midnite") and
-  ((.formatter.external.arguments | length) == 2) and
-  (.formatter.external.arguments[0] == "fmt") and
-  (.formatter.external.arguments[1] == "--stdin")
+  (.formatter == "language_server")
 )'
 
 # Build once. Loading this library explicitly prevents another registered

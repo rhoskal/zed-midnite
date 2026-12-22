@@ -1,39 +1,81 @@
 # Midnite for Zed
 
-Declarative language support for `.nite`: highlighting, four-space indentation,
-matching brackets, `#` comment toggling, the symbol outline and Vim text objects.
-No language server, Rust extension or Midnite installation is needed for editing.
+Open a `.nite` file to get compiler errors, lint warnings and **Format Document**
+through `midnite lsp`. Highlighting, four-space indentation, matching brackets,
+`#` comment toggling, the outline and Vim text objects work without a server.
 
 ## Install locally
 
-Clone this repository. In Zed run **zed: install dev extension** and select the
-**repository root** containing [extension.toml](extension.toml). No preparation
-command or sibling checkout is needed.
+Clone this repository. Zed needs Git and a stable Rust toolchain with the
+`wasm32-wasip2` target to build the dev extension. With rustup, run
+`rustup target add wasm32-wasip2`. In Zed, run **zed: install dev extension**
+and select the **repository root** containing [extension.toml](extension.toml).
+If you already installed the syntax-only extension, use **Rebuild**.
 
 Zed fetches the pinned [Tree-sitter grammar](https://github.com/rhoskal/tree-sitter-midnite)
-with Git and compiles its C parser to WebAssembly. It downloads the WASI SDK if
-needed, or uses `WASI_SDK_PATH` pointing to the SDK root. For build errors see
-**zed: open log**. After editing the extension, use **Rebuild** in Zed.
+and compiles its C parser to WebAssembly. It downloads the WASI SDK if needed,
+or uses `WASI_SDK_PATH` pointing to the SDK root. For build errors see
+**zed: open log**. The extension never downloads Midnite.
 
-## Formatting (optional)
+## Language server
+
+Make sure `midnite lsp --help` works in your project's shell. For a local
+[compiler](https://github.com/rhoskal/midnite) build, try this from the
+compiler repository in its development shell:
+
+```sh
+just build
+command -v midnite
+zed test/testing.t
+```
+
+Open `src/Main.nite` in the trusted project. Zed runs `midnite lsp` from the
+project's `PATH`. Opening, saving or closing a `.nite` file checks the open
+files, including unsaved imports. After rebuilding the compiler, restart the
+language server in Zed. Rebuild the extension only for extension changes.
+
+If Zed can't find the compiler, merge this into your Zed settings using the
+absolute path from `command -v midnite`. Set **both** fields: an explicit path
+replaces the entire launch command, including its arguments.
+
+```json
+{
+  "lsp": {
+    "midnite": {
+      "binary": { "path": "/absolute/path/to/midnite", "arguments": ["lsp"] }
+    }
+  }
+}
+```
+
+For syntax editing only, set `languages.Midnite.enable_language_server` to
+`false`. The extension doesn't change your settings.
+
+## Formatting
 
 Merge [settings.example.json](settings.example.json) into your project or user
-settings. Its `languages.Midnite` section enables format on save using
-`midnite fmt --stdin`, with spaces, a tab size of four and an 88-column target.
-Keep `remove_trailing_whitespace_on_save` **false**: stripping spaces inside a
-multiline string can change its value. Set `format_on_save` to `"off"` for
-manual formatting only.
+settings for format on save through the language server. Set `format_on_save`
+to `"off"` for manual formatting only. Keep `remove_trailing_whitespace_on_save`
+**false**: stripping spaces inside a multiline string can change its value.
 
-Zed must be able to find `midnite` on its `PATH`. If necessary, set `command`
-in your local settings to the absolute path printed by `command -v midnite`
-in the compiler's development shell. The extension doesn't change any settings.
+To use `midnite fmt --stdin` without the server, set
+`languages.Midnite.formatter` to this object **instead** of `"language_server"`:
+
+```json
+{
+  "external": { "command": "midnite", "arguments": ["fmt", "--stdin"] }
+}
+```
 
 ## Develop and test
 
 Run `nix develop`, or copy `.envrc.example` to `.envrc` if absent and run
-`direnv allow`. The shell reads the grammar URL and revision from `extension.toml`.
+`direnv allow`. The shell provides rustup and reads the grammar URL and revision
+from `extension.toml`. If Rust is only available in this shell, quit Zed and
+launch it from here with `zed --foreground .` before installing or rebuilding.
 
-- `just test` checks the configuration, settings and queries against that revision.
+- `just test` checks the configuration, formatter settings and queries against
+  the pinned grammar, checks Rust formatting and builds the Wasm launcher.
 - `just check` also type-checks [test/Editor.nite](test/Editor.nite), checks its
   formatter output and verifies that trailing spaces in a string survive. The
   shell adds `../midnite/_build/install/default/bin` to `PATH` for local builds.
@@ -45,4 +87,6 @@ Run `nix develop`, or copy `.envrc.example` to `.envrc` if absent and run
 In Zed, open `test/Editor.nite`. Check the **Midnite** language mode, jump to
 `inside?` in the outline, toggle a comment and match `Option<Box<Int>>`. Try a
 newline after `let` or `->`; `in` should align with `let` and arms with `match`.
-With the settings above, **Format Document** should restore spacing.
+With the server running, change `parse("42")` to `parse(42)` and save. Look
+for a type error on `42`. Undo the change and save to clear the error. Remove
+some spaces and use **Format Document** to restore them before saving.

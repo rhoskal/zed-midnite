@@ -32,6 +32,7 @@
               just
               nixd
               nixfmt
+              rustup
               tree-sitter
               yq-go
             ];
@@ -45,6 +46,7 @@
             };
 
             shellHook = ''
+              export RUSTUP_HOME="$PWD/.nix-rustup"
               export PATH="$PWD/../midnite/_build/install/default/bin:$PATH"
             '';
           };
