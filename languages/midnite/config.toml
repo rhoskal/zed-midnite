@@ -1,0 +1,33 @@
+name = "Midnite"
+grammar = "midnite"
+path_suffixes = ["nite"]
+code_fence_block_name = "midnite"
+tab_size = 4
+hard_tabs = false
+word_characters = ["?"]
+line_comments = ["# ", "## "]
+
+# Don't reindent pasted multiline string contents.
+auto_indent_on_paste = false
+
+# Angle brackets also start comparisons and fallible bindings. Match them
+# in type syntax only (brackets.scm); never insert a '>' for every '<'.
+autoclose_before = ":.,=])>|"
+brackets = [
+  { start = "(", end = ")", close = true, newline = true, not_in = ["string", "comment"] },
+  { start = "[", end = "]", close = true, newline = true, not_in = ["string", "comment"] },
+  { start = '"""', end = '"""', close = true, newline = true, not_in = ["string", "comment"] },
+  { start = '"', end = '"', close = true, newline = false, not_in = ["string", "comment"] },
+  { start = "'", end = "'", close = true, newline = false, not_in = ["string", "comment"] },
+]
+
+# At the cursor a body may not have a syntax node yet.
+increase_indent_pattern = '^[^#]*(=|<-|->|\b(let|if|then|else|match|handle|exposing|where|uses))\s*(#.*)?$'
+decrease_indent_pattern = '^\s*(else\b|then\b|in\b|with\b|\)|\])'
+decrease_indent_patterns = [
+  { pattern = '^\s*,', valid_after = ["list", "exposing"] },
+]
+
+[overrides.string]
+word_characters = []
+line_comments = []

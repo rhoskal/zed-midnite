@@ -24,31 +24,19 @@
       devShells = forEachSupportedSystem (
         { pkgs }:
         {
-          default = pkgs.mkShellNoCC {
-            packages =
-              with pkgs;
-              [
-                just
-                nixd
-                nixfmt
-              ]
-              ++ (
-                if stdenv.hostPlatform.isLinux then
-                  [
-                    inotify-tools
-                    libnotify
-                  ]
-                else if stdenv.hostPlatform.isDarwin then
-                  [
-                    terminal-notifier
-                    apple-sdk
-                  ]
-                else
-                  [ ]
-              );
+          # The CLI compiles the sibling parser natively for query tests.
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              gitMinimal
+              just
+              nixd
+              nixfmt
+              python3
+              tree-sitter
+            ];
 
             shellHook = ''
-              export LC_ALL=en_US.UTF-8
+              export PATH="$PWD/../midnite/_build/install/default/bin:$PATH"
             '';
           };
         }

@@ -1,0 +1,79 @@
+## Editor smoke test.
+module Editor exposing
+    ( Box(..)
+    , Clock(..)
+    , Show(..)
+    , example
+    )
+
+
+type Box<a> = Box(value : a)
+
+
+constraint Show<a> =
+    fun show(item : a) : String
+end
+
+
+implement Show for Int = render
+
+
+fun render(item) =
+    Int.to_string(item)
+
+
+effect Clock =
+    fun now() : Int
+end
+
+
+# Local functions belong in the outline; local values do not.
+fun live?() uses Clock : Bool =
+    let
+        fun inside?(n) =
+            n > 0 and n < 3
+
+        instant = now()
+    in
+    inside?(instant)
+
+
+fun simulate() =
+    handle live?() with
+    | now() -> 2
+    end
+
+
+fun parse(text) : Option<Box<Int>> =
+    let
+        Some(n) <- String.to_int(text)
+    in
+    if n < -1 then
+        None
+    else
+        Some(Box(value = n))
+
+
+fun describe(box) =
+    match box with
+    | Some(Box(value = n)) ->
+        n
+        |> show()
+    | _ -> "none"
+    end
+
+
+letter = '#'
+
+
+message =
+    """
+    ## Not documentation.
+    """
+
+
+example =
+    match simulate() with
+    | True -> [describe(parse("42")), message]
+    | False -> [Char.to_string(letter)]
+    end
