@@ -6,8 +6,7 @@
 .direnv
 .nix-*
 
-# Local extension, grammar checkout and WASM built by Zed
-/dev/
+# Grammar checkout and WASM built by Zed
 /grammars/
 
 # Misc

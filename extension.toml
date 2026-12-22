@@ -7,4 +7,6 @@ authors = ["Hans Hoffman"]
 repository = "https://github.com/rhoskal/zed-midnite"
 languages = ["languages/midnite"]
 
-# `just local` adds [grammars.midnite] to dev/extension.toml. Install dev/.
+[grammars.midnite]
+repository = "https://github.com/rhoskal/tree-sitter-midnite"
+rev = "d685c2fc5855a9ad32a2c7158ff80ace8258b542"
