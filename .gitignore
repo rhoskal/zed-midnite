@@ -6,6 +6,9 @@
 .direnv
 .nix-*
 
+# Grammar checkout and WASM built by Zed
+/grammars/
+
 # Misc
 .DS_Store
 *~

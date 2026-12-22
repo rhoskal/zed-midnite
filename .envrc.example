@@ -1,1 +1,2 @@
+watch_file extension.toml
 use flake

@@ -1,0 +1,12 @@
+id = "midnite"
+name = "Midnite"
+description = "Syntax highlighting, editing and navigation for Midnite."
+version = "0.1.0"
+schema_version = 1
+authors = ["Hans Hoffman"]
+repository = "https://github.com/rhoskal/zed-midnite"
+languages = ["languages/midnite"]
+
+[grammars.midnite]
+repository = "https://github.com/rhoskal/tree-sitter-midnite"
+rev = "d685c2fc5855a9ad32a2c7158ff80ace8258b542"
