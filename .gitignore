@@ -1,0 +1,11 @@
+# Editors
+.vscode
+
+# Nix
+.envrc
+.direnv
+.nix-*
+
+# Misc
+.DS_Store
+*~
