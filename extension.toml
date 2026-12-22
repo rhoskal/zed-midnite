@@ -1,11 +1,15 @@
 id = "midnite"
 name = "Midnite"
-description = "Syntax highlighting, editing and navigation for Midnite."
+description = "Syntax highlighting, editing, diagnostics and formatting for Midnite."
 version = "0.1.0"
 schema_version = 1
 authors = ["Hans Hoffman"]
 repository = "https://github.com/rhoskal/zed-midnite"
 languages = ["languages/midnite"]
+
+[language_servers.midnite]
+languages = ["Midnite"]
+language_ids = { Midnite = "midnite" }
 
 [grammars.midnite]
 repository = "https://github.com/rhoskal/tree-sitter-midnite"

@@ -6,8 +6,10 @@
 .direnv
 .nix-*
 
-# Grammar checkout and WASM built by Zed
+# Grammar checkout and WebAssembly builds
 /grammars/
+/target/
+/extension.wasm
 
 # Misc
 .DS_Store

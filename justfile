@@ -23,8 +23,10 @@ sync-highlights:
 test:
     just _highlights | diff -u languages/midnite/highlights.scm -
     bash test/check.sh
+    cargo fmt --check
+    cargo build --locked --target wasm32-wasip2
 
-# Check the fixture and exercise the same stdin/stdout path as Zed
+# Check the fixture and exercise the fallback external formatter
 formatter:
     midnite check test/Editor.nite
     midnite fmt --stdin < test/Editor.nite | diff -u test/Editor.nite -
