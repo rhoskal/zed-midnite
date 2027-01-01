@@ -9,11 +9,20 @@ check_config() {
 }
 
 check_config extension.toml '
-  (.languages[0] == "languages/midnite") and
+  (.languages[0] == "languages/midnite") and (.languages[1] == "languages/midnite-doc") and
+  (.language_servers.midnite.languages | length == 1) and
   (.language_servers.midnite.languages[0] == "Midnite") and
   (.language_servers.midnite.language_ids.Midnite == "midnite") and
   (.grammars.midnite.repository | test("^https://github[.]com/")) and
-  (.grammars.midnite.rev | test("^[0-9a-f]{40}$"))
+  (.grammars.midnite.rev | test("^[0-9a-f]{40}$")) and
+  (.grammars.midnite_doc.path == "doc") and
+  (.grammars.midnite_doc.repository == .grammars.midnite.repository) and
+  (.grammars.midnite_doc.rev == .grammars.midnite.rev)
+'
+
+check_config languages/midnite-doc/config.toml '
+  (.name == "Midnite Doc") and (.grammar == "midnite_doc") and
+  (.hidden == true) and ((.path_suffixes // []) | length == 0)
 '
 
 # shellcheck disable=SC2016 # $cfg is a yq variable.
@@ -41,11 +50,14 @@ tree-sitter parse -l "$parser" --quiet "$fixture"
 
 # --test checks only the first overlapping capture. Keep the capture name and
 # text from --captures so we can check nested @name, @item and @start too.
-for query in "$language"/*.scm; do
-  tree-sitter query -l "$parser" --captures "$query" "$fixture" |
+captures() {
+  tree-sitter query --captures -l "$@" |
     awk -F'`' '/^ +pattern: / {
       sub(/^.* - /, "", $1); sub(/,.*/, "", $1); print $1, $2
-    }' > "$tmp/${query##*/}"
+    }'
+}
+for query in "$language"/*.scm; do
+  captures "$parser" "$query" "$fixture" > "$tmp/${query##*/}"
 done
 
 expect() {
@@ -93,5 +105,17 @@ if grep -Fxq 'start |>' "$tmp/indents.scm"; then
   echo 'Pipeline stages should align with their input' >&2
   exit 1
 fi
+
+# One signature and two calls, the latter in a single Markdown code block.
+snippet="$tmp/midnite_doc.so"
+tree-sitter build -o "$snippet" "$MIDNITE_GRAMMAR/doc"
+tree-sitter parse -l "$snippet" --quiet test/*.nitedoc
+captures "$snippet" languages/midnite-doc/highlights.scm test/*.nitedoc > "$tmp/doc"
+[[ $(grep -Fxc 'function round' "$tmp/doc") == 3 ]]
+for name in places mode; do
+  [[ $(grep -Fxc "variable.parameter $name" "$tmp/doc") == 1 ]]
+  [[ $(grep -Fxc "property $name" "$tmp/doc") == 2 ]]
+done
+[[ $(grep -Fxc 'operator ==' "$tmp/doc") == 2 ]]
 
 echo 'Midnite: config, formatter settings and language queries passed'

@@ -1,0 +1,2 @@
+Dec.round(-2.5, ~places = 0, ~mode = Dec.TiesToEven) == -2.0
+Dec.round(3.09 / 1.20, ~places = 2, ~mode = Dec.TiesToEven) == 2.58
