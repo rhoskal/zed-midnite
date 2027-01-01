@@ -118,4 +118,11 @@ for name in places mode; do
 done
 [[ $(grep -Fxc 'operator ==' "$tmp/doc") == 2 ]]
 
+# A numeric literal's hover shows the type alone, not a constructor.
+for name in Int Dec Float; do
+  printf '%s\n' "$name" > "$tmp/literal.nitedoc"
+  diff -u <(printf 'type %s\ntype.builtin %s\n' "$name" "$name") \
+    <(captures "$snippet" languages/midnite-doc/highlights.scm "$tmp/literal.nitedoc")
+done
+
 echo 'Midnite: config, formatter settings and language queries passed'

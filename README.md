@@ -34,8 +34,8 @@ project's `PATH`. Opening, saving or closing a `.nite` file checks the open
 files, including unsaved imports. After rebuilding the compiler, restart the
 language server in Zed. Rebuild the extension only for extension changes.
 
-For signatures and examples, `midnite lsp` sends Markdown fences labelled
-`midnite doc`. Zed uses a hidden **Midnite Doc** language for these snippets,
+For signatures, numeric literal types and examples, `midnite lsp` labels
+Markdown fences `midnite doc`. Zed uses a hidden **Midnite Doc** language
 with the same colours as normal Midnite code. It doesn't claim any files or
 start another server. Explicitly labelled `midnite` blocks are still programs.
 
@@ -101,4 +101,5 @@ some spaces and use **Format Document** to restore them before saving.
 
 Hover over `round` in `Dec.round` in a Midnite program. Check that `round`
 is a function in the signature and both examples, and that `~places`, `~mode`
-and `==` have the same colours in both calls.
+and `==` have the same colours in both calls. Hover over a number and check
+that its type has the same colour as it does in a signature.
