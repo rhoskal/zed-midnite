@@ -1,0 +1,3 @@
+name = "Midnite Doc"
+grammar = "midnite_doc"
+hidden = true

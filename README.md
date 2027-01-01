@@ -13,7 +13,7 @@ and select the **repository root** containing [extension.toml](extension.toml).
 If the dev extension is already installed, use **Rebuild** after pulling updates.
 
 Zed fetches the pinned [Tree-sitter grammar](https://github.com/rhoskal/tree-sitter-midnite)
-and compiles its C parser to WebAssembly. It downloads the WASI SDK if needed,
+and compiles its C parsers to WebAssembly. It downloads the WASI SDK if needed,
 or uses `WASI_SDK_PATH` pointing to the SDK root. For build errors see
 **zed: open log**. The extension never downloads Midnite.
 
@@ -33,6 +33,11 @@ Open `src/Main.nite` in the trusted project. Zed runs `midnite lsp` from the
 project's `PATH`. Opening, saving or closing a `.nite` file checks the open
 files, including unsaved imports. After rebuilding the compiler, restart the
 language server in Zed. Rebuild the extension only for extension changes.
+
+For signatures, numeric literal types and examples, `midnite lsp` labels
+Markdown fences `midnite doc`. Zed uses a hidden **Midnite Doc** language
+with the same colours as normal Midnite code. It doesn't claim any files or
+start another server. Explicitly labelled `midnite` blocks are still programs.
 
 If Zed can't find the compiler, merge this into your Zed settings using the
 absolute path from `command -v midnite`. Set **both** fields: an explicit path
@@ -79,10 +84,10 @@ launch it from here with `zed --foreground .` before installing or rebuilding.
 - `just check` also type-checks [test/Editor.nite](test/Editor.nite), checks its
   formatter output and verifies that trailing spaces in a string survive. The
   shell adds `../midnite/_build/install/default/bin` to `PATH` for local builds.
-- Zed requires a complete `languages/midnite/highlights.scm`. To refresh it,
-  update `rev` in `extension.toml` and re-enter the shell, or edit the Zed-only
-  captures in [queries/zed.scm](queries/zed.scm). Run `just sync-highlights`,
-  then `just test`, and commit the updated query with your changes.
+- Keep both grammar revisions in `extension.toml` identical and re-enter the
+  shell after updating them. If the grammar or the Zed-only captures in
+  [queries/zed.scm](queries/zed.scm) change, run `just sync-highlights`, then
+  `just test`. Commit both generated `highlights.scm` files.
 
 In Zed, open `test/Editor.nite` in **Midnite** language mode. `midpoint` and
 `unit_vector?` should have the same color in the module header, as should `close?`
@@ -93,3 +98,8 @@ Try a newline after `let` or `->`; `in` should align with `let` and arms with `m
 With the server running, change `parse("42")` to `parse(42)` and save. Look
 for a type error on `42`. Undo the change and save to clear the error. Remove
 some spaces and use **Format Document** to restore them before saving.
+
+Hover over `round` in `Dec.round` in a Midnite program. Check that `round`
+is a function in the signature and both examples, and that `~places`, `~mode`
+and `==` have the same colours in both calls. Hover over a number and check
+that its type has the same colour as it does in a signature.

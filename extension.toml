@@ -5,7 +5,7 @@ version = "0.1.0"
 schema_version = 1
 authors = ["Hans Hoffman"]
 repository = "https://github.com/rhoskal/zed-midnite"
-languages = ["languages/midnite"]
+languages = ["languages/midnite", "languages/midnite-doc"]
 
 [language_servers.midnite]
 languages = ["Midnite"]
@@ -13,4 +13,9 @@ language_ids = { Midnite = "midnite" }
 
 [grammars.midnite]
 repository = "https://github.com/rhoskal/tree-sitter-midnite"
-rev = "4c5b10b5ced252936da1f024ed0eb77a29076ecf"
+rev = "8dd72e6507fa586ecd5953d6ece3dbb53cf25f05"
+
+[grammars.midnite_doc]
+repository = "https://github.com/rhoskal/tree-sitter-midnite"
+rev = "8dd72e6507fa586ecd5953d6ece3dbb53cf25f05"
+path = "doc"
