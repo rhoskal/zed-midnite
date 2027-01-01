@@ -14,16 +14,28 @@
 (wildcard) @variable.builtin
 (source_file (value_declaration name: (identifier) @constant))
 
-; A predicate is a function even when passed as a value.
-(predicate_identifier) @function
-(function_declaration name: (identifier) @function)
-(foreign_function_declaration name: (identifier) @function)
-(function_signature name: (identifier) @function)
-(implementation_declaration provider: (identifier) @function)
-(call_expression function: (identifier) @function)
+; Module and import lists mix functions and values. Don't also capture
+; predicates as @function here: themes without @variable can fall back to it.
+(exposing_list (predicate_identifier) @variable)
+
+(function_declaration name: (_) @function)
+(foreign_function_declaration name: (_) @function)
+(function_signature name: (_) @function)
+(implementation_declaration provider: (_) @function)
+(call_expression function: [(identifier) (predicate_identifier)] @function)
 (call_expression function: (qualified_identifier name: (identifier) @function))
-(handler_branch operation: (identifier) @function)
+(handler_branch operation: [(identifier) (predicate_identifier)] @function)
 (handler_branch operation: (qualified_identifier name: (identifier) @function))
+
+; A predicate is a function even when passed as a value. Some operands
+; are parsed as primaries rather than through the expression supertype.
+(expression/predicate_identifier) @function
+(qualified_identifier name: (predicate_identifier) @function)
+(binary_expression (predicate_identifier) @function)
+(comparison_expression (predicate_identifier) @function)
+(field_expression (predicate_identifier) @function)
+(pipe_expression (predicate_identifier) @function)
+(unary_expression (predicate_identifier) @function)
 
 (parameter name: (identifier) @variable.parameter)
 (named_parameter name: (identifier) @variable.parameter)
@@ -39,13 +51,13 @@
 (module_identifier) @module
 [(type_identifier) (constraint_identifier) (effect_identifier)] @type
 ((named_type !module name: (type_identifier) @type.builtin)
-  (#any-of? @type.builtin "Bool" "Char" "Float" "Int" "List" "String"))
+  (#any-of? @type.builtin "Bool" "Char" "Dec" "Float" "Int" "List" "String"))
 [(type_variable) (effect_variable)] @variable.parameter
 (constructor_identifier) @constructor
 ((constructor_identifier) @constant.builtin
   (#any-of? @constant.builtin "True" "False"))
 
-[(integer) (float)] @number
+[(integer) (decimal) (float)] @number
 [(character) (string) (multiline_string)] @string
 (escape_sequence) @string.escape
 
