@@ -52,6 +52,21 @@ expect() {
   grep -Fxq "$2" "$tmp/$1.scm" || { echo "$1.scm: missing @$2" >&2; exit 1; }
 }
 
+# Before the first type declaration, both exposing lists should have only
+# @variable on value names. A second @function can leak through in some themes.
+diff -u <(printf 'variable %s\n' example midpoint 'unit_vector?' 'close?' hypot) \
+  <(awk '/^keyword type$/ { exit } /^(variable|function) /' "$tmp/highlights.scm")
+
+expect highlights 'function midpoint'
+expect highlights 'function unit_vector?'
+expect highlights 'function close?'
+expect highlights 'function hypot'
+expect highlights 'type.builtin Dec'
+expect highlights 'type.builtin Float'
+expect highlights 'operator /'
+expect highlights 'number 2.0'
+expect highlights 'number 1f64'
+expect highlights 'number 1.0e-6f64'
 expect highlights 'function inside?'
 expect highlights 'property value'
 expect highlights 'boolean True'
@@ -62,7 +77,8 @@ expect outline 'annotation ## Editor smoke test.'
 expect outline 'item implement Show for Int = render'
 # Include local functions but not let-bound values.
 diff -u <(printf '%s\n' Editor Box Box Show show Show Int render Clock now \
-  'live?' 'inside?' simulate parse describe letter message example) \
+  'live?' 'inside?' 'live_at_two?' parse describe midpoint 'unit_vector?' \
+  letter message example) \
   <(awk '$1 == "name" { print $2 }' "$tmp/outline.scm")
 
 # Don't match ## inside a string as a comment, or comparisons as type brackets.

@@ -10,7 +10,7 @@ Clone this repository. Zed needs Git and a stable Rust toolchain with the
 `wasm32-wasip2` target to build the dev extension. With rustup, run
 `rustup target add wasm32-wasip2`. In Zed, run **zed: install dev extension**
 and select the **repository root** containing [extension.toml](extension.toml).
-If you already installed the syntax-only extension, use **Rebuild**.
+If the dev extension is already installed, use **Rebuild** after pulling updates.
 
 Zed fetches the pinned [Tree-sitter grammar](https://github.com/rhoskal/tree-sitter-midnite)
 and compiles its C parser to WebAssembly. It downloads the WASI SDK if needed,
@@ -84,9 +84,12 @@ launch it from here with `zed --foreground .` before installing or rebuilding.
   captures in [queries/zed.scm](queries/zed.scm). Run `just sync-highlights`,
   then `just test`, and commit the updated query with your changes.
 
-In Zed, open `test/Editor.nite`. Check the **Midnite** language mode, jump to
-`inside?` in the outline, toggle a comment and match `Option<Box<Int>>`. Try a
-newline after `let` or `->`; `in` should align with `let` and arms with `match`.
+In Zed, open `test/Editor.nite` in **Midnite** language mode. `midpoint` and
+`unit_vector?` should have the same color in the module header, as should `close?`
+and `hypot` in the import. Check that the whole `1.0e-6f64` is one number.
+
+Jump to `inside?` in the outline, toggle a comment and match `Option<Box<Int>>`.
+Try a newline after `let` or `->`; `in` should align with `let` and arms with `match`.
 With the server running, change `parse("42")` to `parse(42)` and save. Look
 for a type error on `42`. Undo the change and save to clear the error. Remove
 some spaces and use **Format Document** to restore them before saving.

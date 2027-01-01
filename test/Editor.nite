@@ -4,7 +4,11 @@ module Editor exposing
     , Clock(..)
     , Show(..)
     , example
+    , midpoint
+    , unit_vector?
     )
+
+import Float exposing (close?, hypot)
 
 
 type Box<a> = Box(value : a)
@@ -38,7 +42,7 @@ fun live?() uses Clock : Bool =
     inside?(instant)
 
 
-fun simulate() =
+fun live_at_two?() =
     handle live?() with
     | now() -> 2
     end
@@ -63,6 +67,14 @@ fun describe(box) =
     end
 
 
+fun midpoint(a, b) : Dec =
+    (a + b) / 2.0
+
+
+fun unit_vector?(x : Float, y : Float) =
+    close?(hypot(x, y), 1f64, ~within = 1.0e-6f64)
+
+
 letter = '#'
 
 
@@ -73,7 +85,7 @@ message =
 
 
 example =
-    match simulate() with
+    match live_at_two?() with
     | True -> [describe(parse("42")), message]
     | False -> [Char.to_string(letter)]
     end
