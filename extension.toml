@@ -13,9 +13,9 @@ language_ids = { Midnite = "midnite" }
 
 [grammars.midnite]
 repository = "https://github.com/rhoskal/tree-sitter-midnite"
-rev = "706ba9ba53045cca1ebfecedcad51120aeefbaaf"
+rev = "159ce1df71dfcbc3012ddfd36a7f2540477230f8"
 
 [grammars.midnite_doc]
 repository = "https://github.com/rhoskal/tree-sitter-midnite"
-rev = "706ba9ba53045cca1ebfecedcad51120aeefbaaf"
+rev = "159ce1df71dfcbc3012ddfd36a7f2540477230f8"
 path = "doc"
