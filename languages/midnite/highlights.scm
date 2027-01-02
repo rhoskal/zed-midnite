@@ -51,7 +51,8 @@
 (module_identifier) @module
 [(type_identifier) (constraint_identifier) (effect_identifier)] @type
 ((named_type !module name: (type_identifier) @type.builtin)
-  (#any-of? @type.builtin "Bool" "Char" "Dec" "Float" "Int" "List" "String"))
+  (#any-of? @type.builtin "Bool" "Bytes" "Char" "Dec" "Float" "Int" "List" "String"))
+(binary_format) @type.builtin
 [(type_variable) (effect_variable)] @variable.parameter
 (constructor_identifier) @constructor
 ((constructor_identifier) @constant.builtin
@@ -70,7 +71,7 @@
 (prefix_pattern "<>" @operator)
 ["=" "|>" "<-" "->" ".."] @operator
 
-["(" ")" "[" "]"] @punctuation.bracket
+["(" ")" "[" "]" "<<" ">>"] @punctuation.bracket
 (type_arguments ["<" ">"] @punctuation.bracket)
 (type_parameters ["<" ">"] @punctuation.bracket)
 (constraint_declaration ["<" ">"] @punctuation.bracket)

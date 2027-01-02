@@ -30,7 +30,12 @@ check_config "$language/config.toml" '. as $cfg | (
   (.name == "Midnite") and (.grammar == "midnite") and (.path_suffixes[0] == "nite") and
   (.tab_size == 4) and (.hard_tabs == false) and (.line_comments[0] == "# ") and
   (.auto_indent_on_paste == false) and
+  (.brackets | all_c(.start != "<")) and
+  (.brackets | any_c(.start == "<<" and .end == ">>" and .close and .newline and
+    (.not_in | contains(["string", "comment"])))) and
   ("fun test() = # comment" | test($cfg.increase_indent_pattern)) and
+  ("    | << # header" | test($cfg.increase_indent_pattern)) and
+  ("    >> ->" | test($cfg.decrease_indent_pattern)) and
   ("    else" | test($cfg.decrease_indent_pattern))
 )'
 
@@ -60,13 +65,22 @@ for query in "$language"/*.scm; do
   captures "$parser" "$query" "$fixture" > "$tmp/${query##*/}"
 done
 
+# Require at least one matching capture, or an exact count when supplied.
 expect() {
-  grep -Fxq "$2" "$tmp/$1.scm" || { echo "$1.scm: missing @$2" >&2; exit 1; }
+  local count
+  count=$(grep -Fxc "$2" "$tmp/$1.scm" || true)
+  if [[ $# == 3 ]]; then
+    [[ $count == "$3" ]] && return
+  elif (( count > 0 )); then
+    return
+  fi
+  echo "$1.scm: expected ${3:-at least one} @$2, got $count" >&2
+  exit 1
 }
 
 # Before the first type declaration, both exposing lists should have only
 # @variable on value names. A second @function can leak through in some themes.
-diff -u <(printf 'variable %s\n' example midpoint 'unit_vector?' 'close?' hypot) \
+diff -u <(printf 'variable %s\n' example midpoint 'round_trip?' 'unit_vector?' 'close?' hypot) \
   <(awk '/^keyword type$/ { exit } /^(variable|function) /' "$tmp/highlights.scm")
 
 expect highlights 'function midpoint'
@@ -84,19 +98,38 @@ expect highlights 'property value'
 expect highlights 'boolean True'
 expect highlights 'boolean False'
 expect highlights 'comment.doc ## Editor smoke test.'
+
+# The construction and pattern in round_trip? use the same formats. The
+# first flag in `flag : flag` and both occurrences of size are variables.
+expect highlights 'type.builtin Bytes'
+expect highlights 'module Bytes'
+expect highlights 'function length'
+for format in i24_le flag bits u16_be bytes; do
+  expect highlights "type.builtin $format" 2
+done
+expect highlights 'variable flag' 2
+expect highlights 'variable size' 2
+expect highlights 'number 7' 2
+expect highlights 'punctuation.bracket <<' 2
+expect highlights 'punctuation.bracket >>' 2
+
 expect textobjects 'function.inside n > 0 and n < 3'
 expect outline 'annotation ## Editor smoke test.'
 expect outline 'item implement Show for Int = render'
 # Include local functions but not let-bound values.
 diff -u <(printf '%s\n' Editor Box Box Show show Show Int render Clock now \
   'live?' 'inside?' 'live_at_two?' parse describe midpoint 'unit_vector?' \
-  letter message example) \
+  'round_trip?' letter message example) \
   <(awk '$1 == "name" { print $2 }' "$tmp/outline.scm")
 
 # Don't match ## inside a string as a comment, or comparisons as type brackets.
 [[ $(grep -c '^comment\.inclusive ' "$tmp/overrides.scm") == 2 ]]
-[[ $(grep -Fxc 'open <' "$tmp/brackets.scm") == 4 ]]
-[[ $(grep -Fxc 'close >' "$tmp/brackets.scm") == 4 ]]
+expect brackets 'open <' 4
+expect brackets 'close >' 4
+expect brackets 'open <<' 2
+expect brackets 'close >>' 2
+expect indents 'start <<' 2
+expect indents 'end >>' 2
 for token in let handle match '"""' '[' '('; do expect brackets "open $token"; done
 expect indents 'indent instant = now()'
 for token in '=' '<-' '->' 'let' 'then' 'else'; do expect indents "start $token"; done
@@ -106,23 +139,25 @@ if grep -Fxq 'start |>' "$tmp/indents.scm"; then
   exit 1
 fi
 
-# One signature and two calls, the latter in a single Markdown code block.
+# A Dec.round signature, two calls and two examples from Bytes.EncodeError.
 snippet="$tmp/midnite_doc.so"
 tree-sitter build -o "$snippet" "$MIDNITE_GRAMMAR/doc"
 tree-sitter parse -l "$snippet" --quiet test/*.nitedoc
-captures "$snippet" languages/midnite-doc/highlights.scm test/*.nitedoc > "$tmp/doc"
-[[ $(grep -Fxc 'function round' "$tmp/doc") == 3 ]]
+captures "$snippet" languages/midnite-doc/highlights.scm test/*.nitedoc > "$tmp/doc.scm"
+expect doc 'function round' 3
 for name in places mode; do
-  [[ $(grep -Fxc "variable.parameter $name" "$tmp/doc") == 1 ]]
-  [[ $(grep -Fxc "property $name" "$tmp/doc") == 2 ]]
+  expect doc "variable.parameter $name" 1
+  expect doc "property $name" 2
 done
-[[ $(grep -Fxc 'operator ==' "$tmp/doc") == 2 ]]
+expect doc 'operator ==' 4
+expect doc 'type.builtin u8' 4
+expect doc 'type.builtin i24_le' 1
 
-# A numeric literal's hover shows the type alone, not a constructor.
-for name in Int Dec Float; do
-  printf '%s\n' "$name" > "$tmp/literal.nitedoc"
+# Numeric literal and binary field hovers show the type, not a constructor.
+for name in Int Dec Float Bool Bytes String; do
+  printf '%s\n' "$name" > "$tmp/type.nitedoc"
   diff -u <(printf 'type %s\ntype.builtin %s\n' "$name" "$name") \
-    <(captures "$snippet" languages/midnite-doc/highlights.scm "$tmp/literal.nitedoc")
+    <(captures "$snippet" languages/midnite-doc/highlights.scm "$tmp/type.nitedoc")
 done
 
 echo 'Midnite: config, formatter settings and language queries passed'

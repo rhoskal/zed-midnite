@@ -1,0 +1,2 @@
+<<"M", 1 : u8>> == Ok(Bytes.from_string("M\u{1}"))
+<<-2 : i24_le>> == <<0xFE : u8, 0xFF : u8, 0xFF : u8>>
