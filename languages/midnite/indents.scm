@@ -1,6 +1,7 @@
 ; Delimited lists and groups. Keep leading commas aligned with their opener.
 (_ "(" @start ")" @end) @indent
 (_ "[" @start "]" @end) @indent
+(_ "<<" @start ">>" @end) @indent
 (type_arguments "<" @start ">" @end) @indent
 (type_parameters "<" @start ">" @end) @indent
 (exposing_list "exposing" @start) @indent

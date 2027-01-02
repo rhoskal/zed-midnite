@@ -3,6 +3,8 @@
 Open a `.nite` file to get compiler errors, lint warnings and **Format Document**
 through `midnite lsp`. Highlighting, four-space indentation, matching brackets,
 `#` comment toggling, the outline and Vim text objects work without a server.
+Typing `<<` opens a binary pattern or construction and inserts `>>` outside
+strings and comments. A single `<` stays unpaired for comparisons and `<-`.
 
 ## Install locally
 
@@ -34,10 +36,11 @@ project's `PATH`. Opening, saving or closing a `.nite` file checks the open
 files, including unsaved imports. After rebuilding the compiler, restart the
 language server in Zed. Rebuild the extension only for extension changes.
 
-For signatures, numeric literal types and examples, `midnite lsp` labels
-Markdown fences `midnite doc`. Zed uses a hidden **Midnite Doc** language
-with the same colours as normal Midnite code. It doesn't claim any files or
-start another server. Explicitly labelled `midnite` blocks are still programs.
+`midnite lsp` uses `midnite doc` Markdown fences for signatures, examples
+and the types of numeric literals and binary fields. Zed uses a hidden
+**Midnite Doc** language with the same colours as normal Midnite code. It
+doesn't claim any files or start another server. Explicitly labelled
+`midnite` blocks are still programs.
 
 If Zed can't find the compiler, merge this into your Zed settings using the
 absolute path from `command -v midnite`. Set **both** fields: an explicit path
@@ -98,6 +101,11 @@ Try a newline after `let` or `->`; `in` should align with `let` and arms with `m
 With the server running, change `parse("42")` to `parse(42)` and save. Look
 for a type error on `42`. Undo the change and save to clear the error. Remove
 some spaces and use **Format Document** to restore them before saving.
+
+In `round_trip?`, match `<<` with `>>` in both the construction and the pattern.
+Check that `flag : flag` shows a variable then a format, and that the `size` in
+`bytes(size)` has the same colour as the name before `: u16_be`. Hover over
+`u16_be` to see `Int`, the field number and the range.
 
 Hover over `round` in `Dec.round` in a Midnite program. Check that `round`
 is a function in the signature and both examples, and that `~places`, `~mode`

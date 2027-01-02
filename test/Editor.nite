@@ -5,6 +5,7 @@ module Editor exposing
     , Show(..)
     , example
     , midpoint
+    , round_trip?
     , unit_vector?
     )
 
@@ -73,6 +74,32 @@ fun midpoint(a, b) : Dec =
 
 fun unit_vector?(x : Float, y : Float) =
     close?(hypot(x, y), 1f64, ~within = 1.0e-6f64)
+
+
+fun round_trip?(payload : Bytes) =
+    match
+        <<
+            "M",
+            -1 : i24_le,
+            True : flag,
+            0 : bits(7),
+            Bytes.length(payload) : u16_be,
+            payload : bytes
+        >>
+    with
+    | Ok(
+          <<
+              "M",
+              -1 : i24_le,
+              flag : flag,
+              _ : bits(7),
+              size : u16_be,
+              data : bytes(size)
+          >>
+      ) ->
+        flag and data == payload
+    | _ -> False
+    end
 
 
 letter = '#'
